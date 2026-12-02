@@ -931,6 +931,7 @@ model tenants {
   fiscal_sequences      fiscal_sequences[]
   document_installments document_installments[]
   document_payments     document_payments[]
+  treasury_swaps        treasury_swaps[]
   audit_log            audit_log[]
   customers            customers[]
   delivery_note_lines  delivery_note_lines[]
@@ -1269,11 +1270,14 @@ model accounts {
   is_active           Boolean               @default(true)
   created_at          DateTime              @default(now()) @db.Timestamptz(6)
   updated_at          DateTime              @default(now()) @db.Timestamptz(6)
-  parent              accounts?             @relation("AccountHierarchy", fields: [parent_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  children            accounts[]            @relation("AccountHierarchy")
-  journal_entry_lines journal_entry_lines[]
-  document_payments   document_payments[]
-  tenants             tenants               @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  parent                 accounts?             @relation("AccountHierarchy", fields: [parent_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  children               accounts[]            @relation("AccountHierarchy")
+  journal_entry_lines    journal_entry_lines[]
+  document_payments      document_payments[]
+  treasury_swaps_source  treasury_swaps[]      @relation("TreasurySwapSourceAccount")
+  treasury_swaps_target  treasury_swaps[]      @relation("TreasurySwapTargetAccount")
+  treasury_swaps_fee     treasury_swaps[]      @relation("TreasurySwapFeeAccount")
+  tenants                tenants               @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@unique([tenant_id, code], map: "accounts_tenant_code_key")
   @@index([tenant_id, category], map: "accounts_tenant_category_idx")
@@ -1296,6 +1300,7 @@ model journal_entries {
   updated_at          DateTime              @default(now()) @db.Timestamptz(6)
   journal_entry_lines journal_entry_lines[]
   document_payments   document_payments[]
+  treasury_swaps      treasury_swaps[]
   tenants             tenants               @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@unique([tenant_id, entry_number], map: "journal_entries_tenant_entry_number_key")
@@ -1440,5 +1445,37 @@ model document_payments {
 
   @@index([tenant_id, document_type, document_id], map: "document_payments_tenant_doc_idx")
   @@index([tenant_id, direction, payment_date(sort: Desc)], map: "document_payments_tenant_dir_date_idx")
+  @@schema("public")
+}
+
+model treasury_swaps {
+  id                     String          @id @db.Uuid
+  tenant_id              String          @db.Uuid
+  swap_number            BigInt
+  date                   DateTime        @db.Timestamptz(6)
+  source_account_id      String          @db.Uuid
+  source_currency        String
+  source_amount_minor    BigInt
+  target_account_id      String          @db.Uuid
+  target_currency        String
+  target_amount_minor    BigInt
+  fee_account_id         String          @db.Uuid
+  fee_amount_minor       BigInt          @default(0)
+  exchange_rate_scaled   BigInt
+  counterparty_reference String
+  operator_user_id       String          @db.Uuid
+  description            String
+  journal_entry_id       String          @db.Uuid
+  status                 String          @default("COMPLETED")
+  created_at             DateTime        @default(now()) @db.Timestamptz(6)
+  tenant                 tenants         @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  source_account         accounts        @relation("TreasurySwapSourceAccount", fields: [source_account_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  target_account         accounts        @relation("TreasurySwapTargetAccount", fields: [target_account_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  fee_account            accounts        @relation("TreasurySwapFeeAccount", fields: [fee_account_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  journal_entry          journal_entries @relation(fields: [journal_entry_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([tenant_id, swap_number], map: "treasury_swaps_tenant_swap_number_key")
+  @@index([tenant_id, date(sort: Desc)], map: "treasury_swaps_tenant_date_idx")
+  @@index([tenant_id, journal_entry_id], map: "treasury_swaps_tenant_journal_idx")
   @@schema("public")
 }

@@ -6,6 +6,7 @@ import { executeTreasurySwapAction, type TreasurySwapActionState } from '@/actio
 import { Alert, Badge } from '@/ui/feedback';
 import { CONTROL_CLASSES, LABEL_CLASSES } from '@/ui/field';
 import { buttonClasses } from '@/ui/button';
+import { computeTreasuryNetAmount } from '@/ui/treasury-swap-calculation';
 
 const INITIAL: TreasurySwapActionState = { status: 'idle' };
 
@@ -66,25 +67,11 @@ export function TreasurySwapForm({
   const [sourceAmount, setSourceAmount] = useState<string>('');
   const [exchangeRate, setExchangeRate] = useState<string>(String(defaultExchangeRate));
   const [feeAmount, setFeeAmount] = useState<string>('0.00');
-  const [targetAmount, setTargetAmount] = useState<string>('');
-  const [targetManual, setTargetManual] = useState<boolean>(false);
 
   const selectedSource = sourceAccounts.find((a) => a.id === sourceId);
   const availableVesStr = selectedSource ? fmtMinor(selectedSource.vesMinor) : '0.00';
 
-  const recomputeTarget = (srcAmtStr: string, rateStr: string, feeStr: string) => {
-    if (targetManual) return;
-    const src = Number.parseFloat(srcAmtStr.replace(',', '.'));
-    const rate = Number.parseFloat(rateStr.replace(',', '.'));
-    const fee = Number.parseFloat(feeStr.replace(',', '.')) || 0;
-    if (!Number.isFinite(src) || src <= 0 || !Number.isFinite(rate) || rate <= 0) {
-      setTargetAmount('');
-      return;
-    }
-    const grossUsd = src / rate;
-    const netUsd = Math.max(0, grossUsd - fee);
-    setTargetAmount(netUsd.toFixed(2));
-  };
+  const targetAmount = computeTreasuryNetAmount(sourceAmount, exchangeRate, feeAmount);
 
   const handleSourceChange = (nextId: string) => {
     setSourceId(nextId);
@@ -182,12 +169,10 @@ export function TreasurySwapForm({
           <input
             id="swap-source-amount"
             type="text"
+            inputMode="decimal"
             name="sourceAmount"
             value={sourceAmount}
-            onChange={(e) => {
-              setSourceAmount(e.target.value);
-              recomputeTarget(e.target.value, exchangeRate, feeAmount);
-            }}
+            onChange={(e) => setSourceAmount(e.target.value)}
             placeholder="Ej: 50000.00"
             className={`mt-1.5 font-mono tabular-nums ${CONTROL_CLASSES}`}
             required
@@ -204,12 +189,10 @@ export function TreasurySwapForm({
           <input
             id="swap-exchange-rate"
             type="text"
+            inputMode="decimal"
             name="exchangeRate"
             value={exchangeRate}
-            onChange={(e) => {
-              setExchangeRate(e.target.value);
-              recomputeTarget(sourceAmount, e.target.value, feeAmount);
-            }}
+            onChange={(e) => setExchangeRate(e.target.value)}
             placeholder="Ej: 50.00"
             className={`mt-1.5 font-mono tabular-nums ${CONTROL_CLASSES}`}
             required
@@ -245,14 +228,12 @@ export function TreasurySwapForm({
           <input
             id="swap-target-amount"
             type="text"
+            inputMode="decimal"
             name="targetAmount"
             value={targetAmount}
-            onChange={(e) => {
-              setTargetManual(true);
-              setTargetAmount(e.target.value);
-            }}
+            readOnly
             placeholder="Ej: 1000.00"
-            className={`mt-1.5 font-mono tabular-nums font-semibold text-ok ${CONTROL_CLASSES}`}
+            className={`mt-1.5 font-mono tabular-nums font-semibold text-ok ${CONTROL_CLASSES} cursor-not-allowed bg-subtle`}
             required
           />
           <span className="mt-1 block text-[11px] text-muted">
@@ -286,12 +267,10 @@ export function TreasurySwapForm({
           <input
             id="swap-fee-amount"
             type="text"
+            inputMode="decimal"
             name="feeAmount"
             value={feeAmount}
-            onChange={(e) => {
-              setFeeAmount(e.target.value);
-              recomputeTarget(sourceAmount, exchangeRate, e.target.value);
-            }}
+            onChange={(e) => setFeeAmount(e.target.value)}
             placeholder="Ej: 0.00"
             className={`mt-1.5 font-mono tabular-nums ${CONTROL_CLASSES}`}
           />

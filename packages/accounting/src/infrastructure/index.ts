@@ -7,3 +7,4 @@ export * from './memory/in-memory-disbursement-repository';
 export * from './memory/in-memory-aging-adapters';
 export * from './prisma/prisma-account-repository';
 export * from './prisma/prisma-journal-entry-repository';
+export * from './prisma/prisma-treasury-swap-repository';

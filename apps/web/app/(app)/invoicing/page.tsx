@@ -8,6 +8,7 @@ import { NoAccess } from '@/ui/no-access';
 import { can } from '@corebiz/domain';
 import { Banknote, Eye, Plus, Receipt, ShieldCheck, ShoppingCart, Truck } from 'lucide-react';
 import { getPosTerminalUrl } from '@/ui/pos-link';
+import { RowActions } from '@/ui/row-actions';
 
 function formatMinor(minorStr: string, currency = 'USD'): string {
   const minor = BigInt(minorStr);
@@ -143,31 +144,29 @@ export default async function InvoicingPage() {
                   </Badge>
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <div className="flex items-center justify-end gap-1.5">
-                    <Link
-                      href={`/invoicing/${inv.id}`}
-                      className="inline-flex items-center gap-1 rounded-control border border-line px-2 py-1 text-xs font-medium text-ink hover:bg-subtle"
-                    >
-                      <Eye className="size-3" />
-                      <span>Detalle</span>
-                    </Link>
-                    {(inv.status === 'ISSUED' || inv.status === 'PARTIALLY_PAID') && (
-                      <Link
-                        href={`/invoicing/${inv.id}/collect`}
-                        className="inline-flex items-center gap-1 rounded-control bg-brand-soft px-2 py-1 text-xs font-semibold text-brand hover:bg-brand/20"
-                      >
-                        <Banknote className="size-3" />
-                        <span>Cobrar</span>
-                      </Link>
-                    )}
-                    <Link
-                      href={`/delivery-notes/new?customerId=${encodeURIComponent(inv.customerId)}`}
-                      className="inline-flex items-center gap-1 rounded-control border border-line px-2 py-1 text-xs font-medium text-ink hover:bg-subtle"
-                    >
-                      <Truck className="size-3" />
-                      <span>Nota de Entrega</span>
-                    </Link>
-                  </div>
+                  <RowActions
+                    items={[
+                      {
+                        href: `/invoicing/${inv.id}`,
+                        label: 'Detalle',
+                        icon: <Eye className="size-4 text-muted" />,
+                      },
+                      ...(inv.status === 'ISSUED' || inv.status === 'PARTIALLY_PAID'
+                        ? [
+                            {
+                              href: `/invoicing/${inv.id}/collect`,
+                              label: 'Cobrar',
+                              icon: <Banknote className="size-4 text-muted" />,
+                            },
+                          ]
+                        : []),
+                      {
+                        href: `/delivery-notes/new?customerId=${encodeURIComponent(inv.customerId)}`,
+                        label: 'Nota de Entrega',
+                        icon: <Truck className="size-4 text-muted" />,
+                      },
+                    ]}
+                  />
                 </td>
               </tr>
             ))}

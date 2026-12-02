@@ -3,11 +3,7 @@ import { get, send } from './client';
 import type { ExecuteTreasurySwapDto, TreasurySwapResponseDto } from '@corebiz/contracts';
 
 export async function listTreasurySwaps(): Promise<readonly TreasurySwapResponseDto[]> {
-  try {
-    return await get<readonly TreasurySwapResponseDto[]>('/v1/accounting/treasury/swaps');
-  } catch {
-    return [];
-  }
+  return get<readonly TreasurySwapResponseDto[]>('/v1/accounting/treasury/swaps');
 }
 
 export async function executeTreasurySwap(data: ExecuteTreasurySwapDto) {

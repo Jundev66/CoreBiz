@@ -165,7 +165,6 @@ export const runtimeProvider: FactoryProvider = {
       transfers: fallback.transfers,
       physicalInventoryAudits: fallback.physicalInventoryAudits,
       bankStatements: fallback.bankStatements,
-      treasurySwaps: fallback.treasurySwaps,
       partnerDrawings: fallback.partnerDrawings,
       disbursements: fallback.disbursements,
       taxRateConfigs: fallback.taxRateConfigs,

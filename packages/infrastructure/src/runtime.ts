@@ -12,7 +12,11 @@ import type {
   InvoiceRepository,
   BankStatementRepository,
 } from '@corebiz/domain';
-import { InMemoryBankStatementRepository } from '@corebiz/accounting/infrastructure';
+import {
+  InMemoryBankStatementRepository,
+  PrismaTreasurySwapRepository,
+} from '@corebiz/accounting/infrastructure';
+import type { TreasurySwapRepository } from '@corebiz/domain';
 import type { VisionVectorStorePort } from '@synapse-vision/core';
 import { PrismaUnitOfWork } from './prisma/unit-of-work';
 import type { AuditTrace } from './prisma/audit';
@@ -58,6 +62,7 @@ export interface PostgresRuntime {
   readonly journalEntries: JournalEntryRepository;
   readonly invoices: InvoiceRepository;
   readonly bankStatements: BankStatementRepository;
+  readonly treasurySwaps: TreasurySwapRepository;
   readonly documentPayments: DocumentPaymentStore;
 }
 
@@ -118,6 +123,22 @@ export function postgresRuntime(deps: PostgresRuntimeDeps): PostgresRuntime {
         withTenant(prisma, deps.ctx, (tx) => new PrismaInvoiceRepository(tx).save(invoice)),
     },
     bankStatements: new InMemoryBankStatementRepository(),
+    treasurySwaps: {
+      findById: (tenantId, id) =>
+        readOnly(prisma, deps.ctx, (tx) =>
+          new PrismaTreasurySwapRepository(tx).findById(tenantId, id),
+        ),
+      nextSwapNumber: (tenantId) =>
+        readOnly(prisma, deps.ctx, (tx) =>
+          new PrismaTreasurySwapRepository(tx).nextSwapNumber(tenantId),
+        ),
+      listByTenant: (tenantId) =>
+        readOnly(prisma, deps.ctx, (tx) =>
+          new PrismaTreasurySwapRepository(tx).listByTenant(tenantId),
+        ),
+      save: (swap) =>
+        withTenant(prisma, deps.ctx, (tx) => new PrismaTreasurySwapRepository(tx).save(swap)),
+    },
     documentPayments: makePrismaDocumentPaymentStore(prisma, deps.ctx),
     ...(deps.vectorModel !== undefined
       ? { vectorStore: prismaVisionVectorStore(prisma, deps.ctx, { model: deps.vectorModel }) }

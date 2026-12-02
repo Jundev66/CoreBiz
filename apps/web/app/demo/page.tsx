@@ -8,6 +8,7 @@ import { activeDriver } from '@/api/session';
 import { currentUser, supabaseIsConfigured } from '@/auth/supabase';
 import { demoConfig, signupConfig } from '@/demo/sandbox';
 import { DemoStart, type DemoSessionState } from '@/ui/demo-start';
+import { DEMO_LANDING_PATH } from '@/ui/demo-routing';
 import { Logo } from '@/ui/logo';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -66,7 +67,7 @@ export default async function DemoPage() {
 
   // En modo memoria no hay nada que clonar ni sesion que crear: la aplicacion
   // entera YA es la demostracion.
-  if (activeDriver() === 'memory') redirect('/customers');
+  if (activeDriver() === 'memory') redirect(DEMO_LANDING_PATH);
 
   // Quien ya entro no vuelve a ver el boton: ofrecerle crear un segundo visitante a quien
   // ya tiene uno vivo gastaria la cuota de su red sin motivo.

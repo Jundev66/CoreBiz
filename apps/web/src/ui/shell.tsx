@@ -332,11 +332,11 @@ export async function AppFrame({
 
         {session.isDemo && <DemoNotice session={session} />}
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-8 sm:px-6 lg:px-10 lg:pt-10">
+        <main className="mx-auto w-full max-w-screen-2xl flex-1 px-4 pt-6 pb-8 sm:px-6 lg:px-8 lg:pt-10">
           {children}
         </main>
 
-        <footer className="mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6 lg:px-10">
+        <footer className="mx-auto w-full max-w-screen-2xl px-4 pb-8 sm:px-6 lg:px-8">
           <p className="border-t border-line pt-5 text-xs text-muted">{t('legal.notice')}</p>
         </footer>
       </div>
@@ -545,7 +545,7 @@ export function PrimaryLink({
 export function TableFrame({ children }: { children: React.ReactNode }) {
   return (
     <div className="overflow-x-auto rounded-card border border-line bg-surface shadow-sm [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-brand-soft/40">
-      <table className="w-full border-collapse text-left text-sm">{children}</table>
+      <table className="w-full min-w-max border-collapse text-left text-sm">{children}</table>
     </div>
   );
 }

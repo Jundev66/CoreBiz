@@ -7,6 +7,7 @@ import { restartDemoAction, startDemoAction, type DemoState } from '@/actions/de
 import { buttonClasses } from '@/ui/button';
 import { Alert } from '@/ui/feedback';
 import { Field } from '@/ui/field';
+import { DEMO_LANDING_PATH } from '@/ui/demo-routing';
 
 /** `none`: no session. `active`: already inside. `expired`: a demo whose copy is gone. */
 export type DemoSessionState = 'none' | 'active' | 'expired';
@@ -64,7 +65,7 @@ export function DemoStart({ session }: { session: DemoSessionState }) {
         )}
 
         <a
-          href="/customers"
+          href={DEMO_LANDING_PATH}
           className={buttonClasses({ size: 'lg', block: true, className: 'mt-6' })}
         >
           {t('demo.enter')}
@@ -93,7 +94,7 @@ export function DemoStart({ session }: { session: DemoSessionState }) {
 
   if (session === 'active') {
     return (
-      <a href="/customers" className={buttonClasses({ size: 'lg', block: true })}>
+      <a href={DEMO_LANDING_PATH} className={buttonClasses({ size: 'lg', block: true })}>
         {t('demo.enter')}
         <ArrowRight aria-hidden="true" className="size-4" strokeWidth={2} />
       </a>

@@ -99,4 +99,10 @@ describe('Treasury Swaps Controllers', () => {
     expect(res[0]?.id).toBe('swap-test-01');
     expect(res[0]?.counterpartyReference).toBe('P2P-ORDER-12345');
   });
+
+  it('propagates list failures instead of returning an empty history', async () => {
+    useCasesMock.listTreasurySwaps.execute.mockRejectedValueOnce(new Error('DB unavailable'));
+
+    await expect(listController.list()).rejects.toThrow('DB unavailable');
+  });
 });

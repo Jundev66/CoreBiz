@@ -67,6 +67,7 @@ const COVERED = [
   'invoices',
   'invoice_lines',
   'fiscal_sequences',
+  'treasury_swaps',
 ] as const;
 
 /**

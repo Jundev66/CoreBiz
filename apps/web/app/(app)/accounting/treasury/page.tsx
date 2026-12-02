@@ -3,7 +3,7 @@ import { apiForRequest } from '@/api/session';
 import { listAccounts, listJournalEntries } from '@/api/accounting';
 import { listTreasurySwaps } from '@/api/treasury';
 import { Screen, TableFrame, Empty } from '@/ui/shell';
-import { Badge } from '@/ui/feedback';
+import { Alert, Badge } from '@/ui/feedback';
 import { Card, SectionTitle, Stat } from '@/ui/primitives';
 import { buttonClasses } from '@/ui/button';
 import { NoAccess } from '@/ui/no-access';
@@ -23,11 +23,22 @@ export default async function TreasurySwapsPage() {
     );
   }
 
-  const [swaps, accounts, journalEntries] = await Promise.all([
-    listTreasurySwaps().catch(() => []),
-    listAccounts().catch(() => []),
-    listJournalEntries().catch(() => []),
+  const [swapsResult, accountsResult, journalEntriesResult] = await Promise.allSettled([
+    listTreasurySwaps(),
+    listAccounts(),
+    listJournalEntries(),
   ]);
+
+  const loadErrors = [swapsResult, accountsResult, journalEntriesResult]
+    .filter((result): result is PromiseRejectedResult => result.status === 'rejected')
+    .map((result) =>
+      result.reason instanceof Error ? result.reason.message : String(result.reason),
+    );
+
+  const swaps = swapsResult.status === 'fulfilled' ? swapsResult.value : [];
+  const accounts = accountsResult.status === 'fulfilled' ? accountsResult.value : [];
+  const journalEntries =
+    journalEntriesResult.status === 'fulfilled' ? journalEntriesResult.value : [];
 
   const balanceByAccountCurrency = new Map<string, bigint>();
   for (const entry of journalEntries) {
@@ -94,6 +105,12 @@ export default async function TreasurySwapsPage() {
         </Link>
       }
     >
+      {loadErrors.length > 0 && (
+        <Alert tone="danger" role="alert" className="mb-6">
+          No se pudo cargar la información de tesorería: {loadErrors.join('; ')}
+        </Alert>
+      )}
+
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Stat
           label="Total Operaciones"
